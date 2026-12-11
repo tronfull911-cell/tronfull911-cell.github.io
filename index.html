@@ -1,11 +1,121 @@
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="refresh" content="0; url=https://tronfull911-cell.github.io/portal-test-game/">
-    <title>Перенаправление...</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Активация промокода</title>
+  
+  <script src="https://sdk.portalapp.games/sdk.umd.js"></script>
+  
+  <style>
+    body { 
+      margin: 0; background: #1a1a2e; color: white; 
+      font-family: system-ui, sans-serif; 
+      display: flex; align-items: center; justify-content: center; 
+      height: 100vh; overflow: hidden;
+    }
+    .screen { display: none; flex-direction: column; align-items: center; justify-content: center; width: 100%; padding: 20px; box-sizing: border-box; }
+    .screen.active { display: flex; }
+    .panel { background: rgba(30, 30, 45, 0.9); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 30px 20px; max-width: 340px; width: 100%; box-shadow: 0 8px 40px rgba(0,0,0,0.5); }
+    h1 { font-size: 20px; margin: 0 0 20px; text-align: center; }
+    .btn-copy { background: #0d0d15; border: 1px dashed #7a4dff; color: #b8a6f0; padding: 16px; border-radius: 12px; font-size: 20px; font-weight: bold; letter-spacing: 2px; width: 100%; cursor: pointer; margin-bottom: 20px; transition: background 0.2s; }
+    .btn-copy:active { background: #1a1a2e; }
+    input { width: 100%; box-sizing: border-box; padding: 14px; font-size: 16px; text-align: center; border-radius: 12px; border: 2px solid #5a2fc4; background: #0d0d15; color: #fff; margin-bottom: 15px; outline: none; text-transform: uppercase; }
+    input:focus { border-color: #7a4dff; }
+    .btn-main { width: 100%; font-size: 18px; font-weight: 600; color: #fff; background: linear-gradient(135deg, #7a4dff, #5a2fc4); border: none; border-radius: 14px; padding: 14px; cursor: pointer; transition: transform 0.1s; }
+    .btn-main:active { transform: scale(0.96); }
+    .error { color: #ff6b6b; font-size: 14px; height: 16px; font-weight: bold; margin-bottom: 10px; }
+    .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #4CAF50; color: white; padding: 10px 20px; border-radius: 20px; font-size: 14px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 100; }
+    .toast.show { opacity: 1; }
+    #screen-image { background: #000; padding: 0; }
+    #screen-image img { width: 100%; height: 100%; object-fit: contain; }
+    .btn-close { position: absolute; top: 20px; right: 20px; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,0.2); color: white; font-size: 20px; border: none; cursor: pointer; }
+  </style>
 </head>
 <body>
-    <p>Перенаправление на игру...</p>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        // 1. Инициализация SDK
+        await window.PortalSDK.initialize(9033643987);
+        window.PortalSDK.initializeOverlay({ botId: 9033643987 });
+        
+        // 2. Получение промокода из ссылки (если есть)
+        // Этот метод работает и в Web, и в Telegram согласно документации
+        const promoCode = await window.PortalSDK.getPromoCode();
+        
+        // 3. Если промокод есть, подставляем его в поле ввода
+        if (promoCode) {
+          document.getElementById('promo-input').value = promoCode;
+          console.log('Промокод из ссылки:', promoCode);
+        }
+        
+        // 4. Сообщаем платформе, что игра готова
+        window.PortalSDK.gameReady();
+        console.log('PortalSDK инициализирован');
+        
+      } catch (error) {
+        console.error('Ошибка SDK:', error);
+      }
+    });
+  </script>
+
+  <!-- Экран 1: Меню -->
+  <div id="screen-main" class="screen active">
+    <div class="panel">
+      <h1>Получите награду!</h1>
+      <button class="btn-copy" id="btn-copy">MOON2026</button>
+      <input type="text" id="promo-input" placeholder="Вставьте код сюда">
+      <div class="error" id="error-msg"></div>
+      <button class="btn-main" id="btn-activate">Активировать</button>
+    </div>
+  </div>
+
+  <!-- Экран 2: Картинка -->
+  <div id="screen-image" class="screen">
+    <img src="bg.jpg" alt="Награда">
+    <button class="btn-close" id="btn-close">✕</button>
+  </div>
+
+  <div class="toast" id="toast">Код скопирован!</div>
+
+  <script>
+    const screenMain = document.getElementById('screen-main');
+    const screenImage = document.getElementById('screen-image');
+    const input = document.getElementById('promo-input');
+    const errorMsg = document.getElementById('error-msg');
+    const toast = document.getElementById('toast');
+    
+    const SECRET_CODE = "MOON2026"; 
+
+    document.getElementById('btn-copy').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(SECRET_CODE);
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2000);
+      } catch (err) {
+        alert("Не удалось скопировать.");
+      }
+    });
+
+    document.getElementById('btn-activate').addEventListener('click', () => {
+      const userCode = input.value.trim().toUpperCase();
+      errorMsg.textContent = "";
+
+      if (userCode === SECRET_CODE) {
+        screenMain.classList.remove('active');
+        screenImage.classList.add('active');
+      } else {
+        errorMsg.textContent = "Неверный промокод!";
+      }
+    });
+
+    document.getElementById('btn-close').addEventListener('click', () => {
+      screenImage.classList.remove('active');
+      screenMain.classList.add('active');
+      input.value = ""; 
+    });
+  </script>
 </body>
 </html>
